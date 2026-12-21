@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" data-season="winter">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hearth &amp; Page — Cozy Seasonal Bookshelf</title>
+  <meta name="description" content="A cozy personal bookshelf with Want to Read, Have Read, Five-Star Favorites, Would Not Recommend, a 10-point rating nook, and backgrounds that shift with the seasons." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;1,6..12,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Layered Seasonal Ambient Backdrop -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="sky-gradient"></div>
+    <div class="glow-orb glow-orb-a"></div>
+    <div class="glow-orb glow-orb-b"></div>
+    <div class="grain-overlay"></div>
+    <canvas id="season-canvas" class="season-canvas"></canvas>
+    <div class="horizon-hills">
+      <svg viewBox="0 0 1440 220" preserveAspectRatio="none" focusable="false">
+        <path class="hill-back" d="M0,130 C240,70 460,180 740,115 C1020,50 1240,165 1440,105 L1440,220 L0,220 Z"></path>
+        <path class="hill-front" d="M0,165 C300,115 580,205 900,150 C1140,110 1300,175 1440,145 L1440,220 L0,220 Z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Sticky Cozy Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Hearth and Page home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Hearth &amp; Page</span>
+          <span class="brand-sub" id="season-subtitle">Winter Reading Nook</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary sections">
+        <a href="#rate-nook" class="nav-link">Rate a Book</a>
+        <a href="#shelf-want" class="nav-link">Want to Read</a>
+        <a href="#shelf-read" class="nav-link">Have Read</a>
+        <a href="#shelf-five-stars" class="nav-link">Five Stars</a>
+        <a href="#shelf-avoid" class="nav-link">Not Recommended</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="season-pill" id="season-settings-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="season-popover">
+          <span class="season-icon" id="season-pill-icon" aria-hidden="true">❄</span>
+          <span class="season-pill-label" id="season-pill-label">Winter</span>
+          <span class="season-pill-mode" id="season-pill-mode">Auto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Season & Month Mapping Popover -->
+  <div class="popover-backdrop" id="popover-backdrop" hidden></div>
+  <section class="season-popover" id="season-popover" role="dialog" aria-modal="false" aria-labelledby="season-popover-title" hidden>
+    <div class="popover-header">
+      <div>
+        <h2 id="season-popover-title" class="popover-title">Seasonal Atmosphere</h2>
+        <p class="popover-desc" id="season-date-readout">Detected from your clock</p>
+      </div>
+      <button type="button" class="icon-close-btn" id="close-season-popover" aria-label="Close seasonal settings">×</button>
+    </div>
+
+    <div class="popover-section">
+      <div class="mode-row">
+        <label class="toggle-switch">
+          <input type="checkbox" id="auto-season-toggle" checked />
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">Auto-match current month</span>
+        </label>
+      </div>
+      <div class="season-grid" role="group" aria-label="Preview a season">
+        <button type="button" class="season-choice" data-season-choice="winter">
+          <span class="choice-emoji" aria-hidden="true">❄</span>
+          <span>Winter</span>
+        </button>
+        <button type="button" class="season-choice" data-season-choice="spring">
+          <span class="choice-emoji" aria-hidden="true">🌸</span>
+          <span>Spring</span>
+        </button>
+        <button type="button" class="season-choice" data-season-choice="summer">
+          <span class="choice-emoji" aria-hidden="true">☀</span>
+          <span>Summer</span>
+        </button>
+        <button type="button" class="season-choice" data-season-choice="autumn">
+          <span class="choice-emoji" aria-hidden="true">🍂</span>
+          <span>Autumn</span>
+        </button>
+        <button type="button" class="season-choice" data-season-choice="monsoon">
+          <span class="choice-emoji" aria-hidden="true">🌧</span>
+          <span>Monsoon</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="popover-section">
+      <div class="popover-subhead">
+        <h3>Month-to-Season Map</h3>
+        <button type="button" class="text-btn" id="reset-months-btn">Reset default</button>
+      </div>
+      <p class="popover-hint">Click any month’s dropdown to customize which vibe appears during that month.</p>
+      <div class="month-map-grid" id="month-map-grid">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <main id="top">
+    <!-- Hero / Cozy Welcome -->
+    <section class="hero">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <div class="season-banner">
+            <span class="banner-dot" aria-hidden="true"></span>
+            <span id="hero-season-note">December fireside reading mode · Soft snow outside</span>
+          </div>
+          <h1 class="hero-title">Your quiet corner for every book you’ve loved, saved, or skipped.</h1>
+          <p class="hero-desc">
+            Keep track of the stories waiting on your nightstand, celebrate your five-star keepsakes,
+            flag the ones you wouldn’t recommend, and score every read out of ten—wrapped in a backdrop
+            that shifts naturally with the calendar.
+          </p>
+          <div class="hero-actions">
+            <a href="#rate-nook" class="btn btn-primary">Rate a Book out of 10</a>
+            <a href="#shelves-bar" class="btn btn-secondary">Browse My Shelves</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Reading summary">
+          <div class="hero-card-header">
+            <span class="eyebrow">Reading Journal Snapshot</span>
+            <span class="season-mood-chip" id="season-mood-chip">Cocoa &amp; Candlelight</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-want">0</span>
+              <span class="stat-label">Want to Read</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-read">0</span>
+              <span class="stat-label">Have Read</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-five">0</span>
+              <span class="stat-label">Five Stars</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-avg">—</span>
+              <span class="stat-label">Avg Rating / 10</span>
+            </div>
+          </div>
+          <div class="hero-card-footer">
+            <span class="tiny-note" id="stat-avoid-line">0 books on Would Not Recommend</span>
+            <button type="button" class="text-btn" id="quick-preview-season-btn">Switch vibe →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Rate a Book Out of 10 Nook -->
+    <section class="section" id="rate-nook">
+      <div class="container">
+        <div class="rate-card">
+          <div class="rate-card-intro">
+            <span class="eyebrow">Rating Nook</span>
+            <h2 class="section-title">Rate a Book Out of 10</h2>
+            <p class="section-desc">
+              Log a new title or pick an existing book from your shelves to score it from 1 to 10.
+              Scores of 9–10 automatically invite a spot on your <strong>Five-Star Favorites</strong> shelf,
+              while low scores suggest <strong>Would Not Recommend</strong>.
+            </p>
+
+            <div class="existing-picker">
+              <label for="rate-existing-select" class="field-label">Or rate a book already on your shelves</label>
+              <select id="rate-existing-select" class="input">
+                <option value="">+ Add a brand-new book</option>
+              </select>
+            </div>
+
+            <div class="rating-preview-box" aria-live="polite">
+              <div class="preview-score-row">
+                <span class="preview-score-big" id="preview-score-number">8</span>
+                <span class="preview-score-denom">/ 10</span>
+              </div>
+              <div class="preview-stars" id="preview-stars" aria-label="4 out of 5 stars">★★★★☆</div>
+              <p class="preview-verdict" id="preview-verdict">A warm, memorable read</p>
+              <p class="preview-suggestion" id="preview-suggestion">Suggested shelf: Books I Have Read</p>
+            </div>
+          </div>
+
+          <form class="rate-form" id="rate-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="book-title" class="field-label">Book Title <span aria-hidden="true">*</span></label>
+                <input id="book-title" name="title" type="text" class="input" placeholder="e.g. The Shadow of the Wind" required />
+              </div>
+              <div class="field">
+                <label for="book-author" class="field-label">Author <span aria-hidden="true">*</span></label>
+                <input id="book-author" name="author" type="text" class="input" placeholder="e.g. Carlos Ruiz Zafón" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="score-label-row">
+                <span class="field-label" id="score-group-label">Your Score Out of 10</span>
+                <span class="score-badge" id="score-badge-inline">8 / 10</span>
+              </div>
+              <div class="score-buttons" id="score-buttons" role="radiogroup" aria-labelledby="score-group-label">
+                <!-- Buttons 1..10 rendered by app.js -->
+              </div>
+              <input type="range" id="score-slider" min="1" max="10" step="1" value="8" class="score-slider" aria-label="Slide to rate book from 1 to 10" />
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="book-shelf" class="field-label">Place on Shelf</label>
+                <select id="book-shelf" name="shelf" class="input">
+                  <option value="want">Books I Want to Read</option>
+                  <option value="read" selected>Books I Have Read</option>
+                  <option value="five-stars">Five-Star Favorites</option>
+                  <option value="avoid">Would Not Recommend</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="book-genre" class="field-label">Genre / Mood</label>
+                <input id="book-genre" name="genre" type="text" class="input" placeholder="e.g. Cozy Fantasy, Mystery" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="book-notes" class="field-label">Reading Note or Mini Review</label>
+              <textarea id="book-notes" name="notes" rows="3" class="input textarea" placeholder="What lingered with you—a quote, the atmosphere, or why you'd pass on it?"></textarea>
+            </div>
+
+            <div class="form-footer">
+              <div class="cover-swatch-group">
+                <span class="field-label">Spine Tone</span>
+                <div class="swatch-row" id="swatch-row" role="radiogroup" aria-label="Choose book cover color tone">
+                  <button type="button" class="swatch is-selected" data-color="amber" style="--swatch: #c77d48" aria-label="Warm amber"></button>
+                  <button type="button" class="swatch" data-color="sage" style="--swatch: #5d7b67" aria-label="Sage leaf"></button>
+                  <button type="button" class="swatch" data-color="plum" style="--swatch: #7c566e" aria-label="Mulberry plum"></button>
+                  <button type="button" class="swatch" data-color="slate" style="--swatch: #4a6378" aria-label="Twilight slate"></button>
+                  <button type="button" class="swatch" data-color="rose" style="--swatch: #b5656b" aria-label="Dusty rose"></button>
+                  <button type="button" class="swatch" data-color="oat" style="--swatch: #a48a6a" aria-label="Toasted oat"></button>
+                </div>
+              </div>
+
+              <div class="form-buttons">
+                <button type="button" class="btn btn-ghost" id="rate-clear-btn">Clear</button>
+                <button type="submit" class="btn btn-primary" id="rate-submit-btn">Save Rating to Shelf</button>
+              </div>
+            </div>
+            <p class="form-helper" id="form-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Bar for Shelves -->
+    <section class="controls-section" id="shelves-bar" aria-label="Filter and search shelves">
+      <div class="container controls-bar">
+        <div class="shelf-tabs" role="tablist" aria-label="View shelf">
+          <button type="button" class="shelf-tab is-active" data-filter="all" role="tab" aria-selected="true">All Shelves</button>
+          <button type="button" class="shelf-tab" data-filter="want" role="tab" aria-selected="false">Want to Read</button>
+          <button type="button" class="shelf-tab" data-filter="read" role="tab" aria-selected="false">Have Read</button>
+          <button type="button" class="shelf-tab" data-filter="five-stars" role="tab" aria-selected="false">Five Stars</button>
+          <button type="button" class="shelf-tab" data-filter="avoid" role="tab" aria-selected="false">Not Recommended</button>
+        </div>
+
+        <div class="controls-right">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input type="search" id="search-input" class="search-input" placeholder="Search title, author, mood…" aria-label="Search books" />
+          </div>
+          <select id="sort-select" class="sort-select" aria-label="Sort books">
+            <option value="recent">Newest first</option>
+            <option value="rating-desc">Highest rated (/10)</option>
+            <option value="rating-asc">Lowest rated (/10)</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Four Cozy Book Shelf Sections -->
+    <div class="shelves-stack">
+      <!-- 1. Books I Want to Read -->
+      <section class="section shelf-section" id="shelf-want" data-shelf-section="want">
+        <div class="container">
+          <div class="shelf-header">
+            <div class="shelf-heading-wrap">
+              <span class="shelf-badge badge-want" aria-hidden="true">📖</span>
+              <div>
+                <h2 class="shelf-title">Books I Want to Read</h2>
+                <p class="shelf-desc">Saved for rainy afternoons, slow weekends, and your next warm cup of tea.</p>
+              </div>
+            </div>
+            <div class="shelf-header-right">
+              <span class="shelf-count" id="count-want">0 books</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-add-shelf="want">+ Add Book</button>
+            </div>
+          </div>
+          <div class="books-grid" id="grid-want"></div>
+        </div>
+      </section>
+
+      <!-- 2. Books I Have Read -->
+      <section class="section shelf-section" id="shelf-read" data-shelf-section="read">
+        <div class="container">
+          <div class="shelf-header">
+            <div class="shelf-heading-wrap">
+              <span class="shelf-badge badge-read" aria-hidden="true">☕</span>
+              <div>
+                <h2 class="shelf-title">Books I Have Read</h2>
+                <p class="shelf-desc">Stories turned from first page to last—tap any score to update your rating out of ten.</p>
+              </div>
+            </div>
+            <div class="shelf-header-right">
+              <span class="shelf-count" id="count-read">0 books</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-add-shelf="read">+ Add Book</button>
+            </div>
+          </div>
+          <div class="books-grid" id="grid-read"></div>
+        </div>
+      </section>
+
+      <!-- 3. Five-Star Favorites -->
+      <section class="section shelf-section" id="shelf-five-stars" data-shelf-section="five-stars">
+        <div class="container">
+          <div class="shelf-header">
+            <div class="shelf-heading-wrap">
+              <span class="shelf-badge badge-five" aria-hidden="true">★</span>
+              <div>
+                <h2 class="shelf-title">Books That Are Five Stars</h2>
+                <p class="shelf-desc">Your comfort reads, lifelong favorites, and every book that earned a glowing 9 or 10 out of 10.</p>
+              </div>
+            </div>
+            <div class="shelf-header-right">
+              <span class="shelf-count" id="count-five-stars">0 books</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-add-shelf="five-stars">+ Add Book</button>
+            </div>
+          </div>
+          <div class="books-grid" id="grid-five-stars"></div>
+        </div>
+      </section>
+
+      <!-- 4. Books I Would Not Recommend -->
+      <section class="section shelf-section" id="shelf-avoid" data-shelf-section="avoid">
+        <div class="container">
+          <div class="shelf-header">
+            <div class="shelf-heading-wrap">
+              <span class="shelf-badge badge-avoid" aria-hidden="true">✕</span>
+              <div>
+                <h2 class="shelf-title">Books I Would Not Recommend</h2>
+                <p class="shelf-desc">Honest notes on the books that fell flat, so you remember why you closed the cover early.</p>
+              </div>
+            </div>
+            <div class="shelf-header-right">
+              <span class="shelf-count" id="count-avoid">0 books</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-add-shelf="avoid">+ Add Book</button>
+            </div>
+          </div>
+          <div class="books-grid" id="grid-avoid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        <strong>Hearth &amp; Page</strong> · All books, ratings, and custom month-to-season settings are saved privately in your browser.
+      </p>
+      <div class="footer-actions">
+        <button type="button" class="text-btn" id="footer-season-btn">Customize seasons &amp; months</button>
+        <button type="button" class="text-btn" id="reset-demo-btn">Reset starter books</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
